@@ -17,11 +17,22 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Collect site files
         run: |
           mkdir site
-          cp index.html manifest.json sw.js icon-192.png icon-512.png site/
+          if [ -f index.html ]; then
+            cp index.html site/
+          elif [ -f app/index.html ]; then
+            cp app/index.html site/
+          else
+            echo "index.html was not found. Files in the repository:"
+            ls -R
+            exit 1
+          fi
+          for f in manifest.json sw.js icon-192.png icon-512.png; do
+            if [ -f "$f" ]; then cp "$f" site/; fi
+          done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
